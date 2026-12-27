@@ -2,7 +2,6 @@ package org.pointlessoms;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
