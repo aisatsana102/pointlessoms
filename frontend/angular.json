@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "projects": {
+    "store": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "tsConfig": "tsconfig.json",
+            "styles": ["src/styles.css"],
+            "assets": [{ "glob": "**/*", "input": "public" }],
+            "polyfills": ["zone.js"],
+            "outputPath": "dist/store",
+            "optimization": { "fonts": false, "scripts": true, "styles": true }
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": { "buildTarget": "store:build", "prebundle": true }
+        }
+      }
+    }
+  },
+  "cli": {
+    "analytics": "882b6a14-a409-477a-831e-7598d21213f0"
+  }
+}
