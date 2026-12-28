@@ -20,7 +20,9 @@ export const routes: Routes = [
   {
     path: "",
     component: AuthLayoutComponent,
-    canMatch: [(_, segments) => ["login", "register"].includes(segments[0]?.path)],
+    canMatch: [
+      (_, segments) => ["login", "register"].includes(segments[0]?.path),
+    ],
     children: [
       {
         path: "login",

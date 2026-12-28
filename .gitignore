@@ -1,4 +1,7 @@
 target/
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !backend/test/**/target/
