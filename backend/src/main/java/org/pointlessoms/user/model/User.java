@@ -1,7 +1,6 @@
 package org.pointlessoms.user.model;
 
 import jakarta.persistence.*;
-import org.hibernate.annotations.UuidGenerator;
 
 import java.time.Instant;
 import java.util.UUID;
