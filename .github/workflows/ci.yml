@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: 'true'
+  NG_CLI_ANALYTICS: 'false'
+
+jobs:
+  build:
+    name: Build Project
+    runs-on: ubuntu-latest
+    container: debian:bookworm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - name: Build backend
+        run: mvn --batch-mode --no-transfer-progress -DskipTests package
+      - name: Build frontend
+        run: npm run build --prefix frontend
+      - uses: actions/upload-artifact@v4
+        with:
+          name: project-build
+          path: |
+            target/*.jar
+            frontend/dist/
+          if-no-files-found: error
+
+  lint:
+    name: Run Linter
+    runs-on: ubuntu-latest
+    container: debian:bookworm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - name: Lint backend
+        run: mvn --batch-mode --no-transfer-progress checkstyle:check
+      - name: Lint frontend
+        run: npm run lint --prefix frontend
+
+  format:
+    name: Run formatter
+    runs-on: ubuntu-latest
+    container: debian:bookworm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - name: Check backend formatting
+        run: mvn --batch-mode --no-transfer-progress spotless:check
+      - name: Check frontend formatting
+        run: npm run format:check --prefix frontend
+
+  test:
+    name: Run tests
+    runs-on: ubuntu-latest
+    container: debian:bookworm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - name: Run backend tests
+        run: mvn --batch-mode --no-transfer-progress -DfailIfNoTests=true test
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: target/surefire-reports/
+          if-no-files-found: warn
