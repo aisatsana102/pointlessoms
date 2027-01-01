@@ -7,6 +7,7 @@ import { OrdersComponent } from "../../orders";
   template: ` <div class="row">
       <h1>Hi, {{ s.user?.name }}</h1>
       <button class="light" (click)="s.logout()">Sign out</button>
+      <p role="alert">{{ s.authError }}</p>
     </div>
     <p>{{ s.user?.email }}</p>
     @if (confirmed) {

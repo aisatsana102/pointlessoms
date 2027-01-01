@@ -1,4 +1,6 @@
 import { inject, Injectable } from "@angular/core";
+import { HttpClient, HttpParams } from "@angular/common/http";
+import { switchMap, tap } from "rxjs";
 import { CanActivateFn, Router } from "@angular/router";
 
 export interface Product {
@@ -12,6 +14,16 @@ interface User {
   name: string;
   email: string;
   admin: boolean;
+}
+interface SessionUser {
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: string;
+}
+interface CsrfToken {
+  token: string;
+  headerName: string;
 }
 interface Line {
   sku: string;
@@ -83,39 +95,73 @@ function read<T>(key: string, fallback: T): T {
 @Injectable({ providedIn: "root" })
 export class Store {
   router = inject(Router);
+  http = inject(HttpClient);
+  authError = "";
   products = read("products", seed);
   orders = read<Order[]>("orders", []);
-  users = read<User[]>("users", [
-    { name: "Store admin", email: "admin@example.com", admin: true },
-  ]);
-  user = this.users.find(
-    (u) => u.email === sessionStorage.getItem("pa-session"),
-  );
+  users = read<User[]>("users", []);
+  user: User | undefined;
   cart = read<Line[]>("cart", []);
   save() {
     for (const [key, data] of Object.entries({
       products: this.products,
       orders: this.orders,
-      users: this.users,
       cart: this.cart,
     }))
       localStorage.setItem("pa-" + key, JSON.stringify(data));
   }
-  login(user: User, url: string) {
-    this.user = user;
-    sessionStorage.setItem("pa-session", user.email);
-    this.router.navigateByUrl(
-      url.startsWith("/") && !url.startsWith("//")
-        ? url
-        : user.admin
-          ? "/admin"
-          : "/account",
+  refreshSession() {
+    return this.http.get<SessionUser>("/api/v1/auth/me").pipe(
+      tap((user) => {
+        this.user = {
+          name: `${user.firstName} ${user.lastName}`,
+          email: user.email,
+          admin: user.role === "ADMIN",
+        };
+      }),
+    );
+  }
+  login(email: string, password: string, url: string) {
+    return this.http.get<CsrfToken>("/api/v1/auth/csrf").pipe(
+      switchMap((csrf) =>
+        this.http.post<void>(
+          "/api/v1/auth/login",
+          new HttpParams().set("email", email).set("password", password),
+          { headers: { [csrf.headerName]: csrf.token } },
+        ),
+      ),
+      switchMap(() => this.refreshSession()),
+      tap(() => {
+        this.router.navigateByUrl(
+          url.startsWith("/") && !url.startsWith("//")
+            ? url
+            : this.user?.admin
+              ? "/admin"
+              : "/account",
+        );
+      }),
     );
   }
   logout() {
-    this.user = undefined;
-    sessionStorage.removeItem("pa-session");
-    this.router.navigateByUrl("/");
+    this.authError = "";
+    this.http
+      .get<CsrfToken>("/api/v1/auth/csrf")
+      .pipe(
+        switchMap((csrf) =>
+          this.http.post<void>("/api/v1/auth/logout", null, {
+            headers: { [csrf.headerName]: csrf.token },
+          }),
+        ),
+      )
+      .subscribe({
+        next: () => {
+          this.user = undefined;
+          this.router.navigateByUrl("/");
+        },
+        error: () => {
+          this.authError = "Sign-out failed. Please try again.";
+        },
+      });
   }
   get count() {
     return this.cart.reduce((a, b) => a + b.quantity, 0);

@@ -5,10 +5,22 @@ BEGIN;
 CREATE DOMAIN public.uuid_v7 AS uuid
     CHECK (VALUE IS NULL OR uuid_extract_version(VALUE) IS NOT DISTINCT FROM 7);
 
-CREATE TABLE public.customer (
-    customer_id public.uuid_v7 DEFAULT uuidv7() PRIMARY KEY,
-    email text,
-    name text
+CREATE TABLE public.users (
+    id uuid PRIMARY KEY,
+    first_name varchar(50) NOT NULL,
+    last_name varchar(50) NOT NULL,
+    email varchar(254) NOT NULL UNIQUE,
+    password_hash varchar(255) NOT NULL,
+    role varchar(32) NOT NULL DEFAULT 'CUSTOMER',
+    enabled boolean NOT NULL DEFAULT TRUE,
+    locked boolean NOT NULL DEFAULT FALSE,
+    email_verified boolean NOT NULL DEFAULT FALSE,
+    created_at timestamptz NOT NULL,
+    updated_at timestamptz NOT NULL,
+    version bigint NOT NULL DEFAULT 0,
+    CONSTRAINT chk_user_role CHECK (
+        role IN ('CUSTOMER', 'ADMIN', 'WAREHOUSE_WORKER', 'SUPPORT_AGENT')
+    )
 );
 
 CREATE TABLE public.product (
@@ -19,7 +31,7 @@ CREATE TABLE public.product (
 
 CREATE TABLE public.orders (
     order_id public.uuid_v7 DEFAULT uuidv7() PRIMARY KEY,
-    customer_id public.uuid_v7 NOT NULL REFERENCES public.customer (customer_id),
+    customer_id uuid NOT NULL REFERENCES public.users (id),
     status text,
     total numeric(12, 2)
 );
@@ -59,6 +71,9 @@ CREATE TABLE public.shipment (
     tracking_number text
 );
 
+-- Primary keys and the users.email UNIQUE constraint already create indexes.
+CREATE INDEX product_category_id_idx ON public.product (category_id);
+CREATE INDEX product_variant_sku_idx ON public.product_variant (sku);
 CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);
 CREATE INDEX product_variant_product_id_idx ON public.product_variant (product_id);
 CREATE INDEX order_item_order_id_idx ON public.order_item (order_id);
