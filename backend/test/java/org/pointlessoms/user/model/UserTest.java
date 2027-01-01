@@ -19,10 +19,10 @@ class UserTest {
 
     @BeforeEach
     public void setUp() {
-        user = (User) createTestUser();
+        user = createTestUser();
     }
 
-    private Object createTestUser() {
+    private User createTestUser() {
         return new User(
                 TEST_ID,
                 FIRST_NAME,
@@ -44,7 +44,8 @@ class UserTest {
     @Test
     void onUpdate_shouldUpdateTimestamp() {
         user.onCreate();
-        Instant ts = user.getUpdatedAt();
+        Instant ts = Instant.EPOCH;
+        user.setUpdatedAt(ts);
 
         user.onUpdate();
 
@@ -142,6 +143,7 @@ class UserTest {
 
     @Test
     void unlock() {
+        user.lock();
         user.unlock();
         assertFalse(user.isLocked());
     }
@@ -159,6 +161,7 @@ class UserTest {
 
     @Test
     void enable() {
+        user.disable();
         user.enable();
         assertTrue(user.isEnabled());
     }
@@ -219,6 +222,7 @@ class UserTest {
 
     @Test
     void updateEmail() {
+        user.verifyEmail();
         String email = "johndoe345@email.com";
         user.updateEmail(email);
 
