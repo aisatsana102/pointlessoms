@@ -10,10 +10,10 @@ Node.js 22, and the locked frontend dependencies.
 | Build Project | Maven packaging with tests skipped, Angular production build |
 | Run Linter | Checkstyle for backend sources and tests, ESLint for frontend TypeScript |
 | Run formatter | Spotless for Java whitespace and final newlines, Prettier for frontend files |
-| Run tests | JUnit tests in `backend/test/java`; fails if no tests are found |
+| Run tests | JUnit unit tests, database integration and HTTP end-to-end tests; Angular component and router tests; Chromium browser journeys |
 
-Build outputs and JUnit reports are uploaded as workflow artifacts. There is
-currently no frontend test runner configured.
+Build outputs, JUnit reports, and browser failure traces are uploaded as workflow artifacts.
+See [TESTING.md](../TESTING.md) for test scope and isolation details.
 
 Run the same checks locally with Java 27, Maven, and Node.js 22 installed:
 
@@ -25,7 +25,10 @@ mvn --batch-mode --no-transfer-progress checkstyle:check
 npm run lint --prefix frontend
 mvn --batch-mode --no-transfer-progress spotless:check
 npm run format:check --prefix frontend
-mvn --batch-mode --no-transfer-progress -DfailIfNoTests=true test
+mvn --batch-mode --no-transfer-progress -DfailIfNoTests=true verify
+npm test --prefix frontend
+(cd frontend && npx playwright install --with-deps chromium)
+npm run test:e2e --prefix frontend
 ```
 
 To fix formatting, run `mvn spotless:apply` and `npm run format --prefix frontend`.

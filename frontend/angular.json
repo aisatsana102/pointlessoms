@@ -13,10 +13,19 @@
             "index": "src/index.html",
             "tsConfig": "tsconfig.json",
             "styles": ["src/styles.css"],
-            "assets": [{ "glob": "**/*", "input": "public" }],
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
             "polyfills": ["zone.js"],
             "outputPath": "dist/store",
-            "optimization": { "fonts": false, "scripts": true, "styles": true }
+            "optimization": {
+              "fonts": false,
+              "scripts": true,
+              "styles": true
+            }
           }
         },
         "serve": {
@@ -25,6 +34,15 @@
             "buildTarget": "store:build",
             "prebundle": true,
             "proxyConfig": "proxy.conf.json"
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "store:build",
+            "tsConfig": "tsconfig.spec.json",
+            "runner": "vitest",
+            "setupFiles": ["src/test-setup.ts"]
           }
         }
       }
