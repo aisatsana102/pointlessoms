@@ -23,10 +23,13 @@ class UserRepositoryIT {
         assertNotNull(user.getId());
         assertNotNull(user.getCreatedAt());
         assertEquals(user.getCreatedAt(), user.getUpdatedAt());
-        var created = user.getCreatedAt();
         long version = user.getVersion();
         entityManager.clear();
         user = repository.findUserByEmail("persist@example.com").orElseThrow();
+        // Compare stored values: timestamp columns may round JVM nanoseconds.
+        var created = user.getCreatedAt();
+        assertNotNull(created);
+        assertEquals(created, user.getUpdatedAt());
         assertTrue(user.isEnabled());
         assertFalse(user.isLocked());
         assertFalse(user.isEmailVerified());
