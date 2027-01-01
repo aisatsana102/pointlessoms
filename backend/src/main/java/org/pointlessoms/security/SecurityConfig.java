@@ -1,5 +1,6 @@
 package org.pointlessoms.security;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -19,8 +20,9 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 public class SecurityConfig {
     @Bean
     public SecurityFilterChain
-    securityFilterChain(HttpSecurity httpSecurity) {
+    securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         httpSecurity.csrf(csrf -> csrf
+                .ignoringRequestMatchers("/api/v1/auth/register")
                 .csrfTokenRepository(
                         CookieCsrfTokenRepository.withHttpOnlyFalse()
                 )
@@ -32,6 +34,7 @@ public class SecurityConfig {
                         )
                 )
                 .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/auth/login",
@@ -47,6 +50,11 @@ public class SecurityConfig {
                         ).permitAll()
 
                         .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/auth/csrf"
+                        ).permitAll()
+
+                        .requestMatchers(
                                 "/api/v1/admin/**"
                         ).hasRole("ADMIN")
 
@@ -59,11 +67,25 @@ public class SecurityConfig {
 
                         .anyRequest().authenticated()
                 )
+                .formLogin(form -> form
+                        .loginProcessingUrl("/api/v1/auth/login")
+                        .usernameParameter("email")
+                        .passwordParameter("password")
+                        .successHandler((request, response, authentication) ->
+                                response.setStatus(204))
+                        .failureHandler((request, response, exception) ->
+                                response.setStatus(401))
+                )
+                .requestCache(cache -> cache.disable())
+                .exceptionHandling(errors -> errors
+                        .authenticationEntryPoint((request, response, exception) -> response.setStatus(401))
+                )
                 .logout(logout -> logout
                         .logoutUrl("/api/v1/auth/logout")
                         .invalidateHttpSession(true)
                         .clearAuthentication(true)
                         .deleteCookies("JSESSIONID")
+                        .logoutSuccessHandler((request, response, authentication) -> response.setStatus(204))
                 );
 
         return httpSecurity.build();

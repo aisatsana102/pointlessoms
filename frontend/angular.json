@@ -21,7 +21,11 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
-          "options": { "buildTarget": "store:build", "prebundle": true }
+          "options": {
+            "buildTarget": "store:build",
+            "prebundle": true,
+            "proxyConfig": "proxy.conf.json"
+          }
         }
       }
     }

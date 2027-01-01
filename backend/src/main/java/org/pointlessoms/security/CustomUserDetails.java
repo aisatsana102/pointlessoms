@@ -1,6 +1,8 @@
 package org.pointlessoms.security;
 
 import org.pointlessoms.user.model.User;
+import org.pointlessoms.user.dto.UserResponse;
+import org.pointlessoms.user.mapper.UserMapper;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
@@ -36,6 +38,20 @@ public class CustomUserDetails implements UserDetails {
     @Override
     public String getUsername() {
         return user.getEmail();
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return user.isEnabled();
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return !user.isLocked();
+    }
+
+    public UserResponse toResponse() {
+        return UserMapper.toResponse(user);
     }
 
 }
