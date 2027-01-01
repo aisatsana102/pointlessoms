@@ -43,7 +43,11 @@ browser-local demo data.
 
 Playwright starts and stops both servers automatically. Ports 8080 and 4201
 must be available; existing servers are deliberately not reused. Its backend
-runs on the test classpath with the `test` profile and an in-memory database.
+runs with `spring-boot.run.testClasspath=all`, the `test` profile, and an
+explicit `spring.config.location=classpath:/application-test.properties`.
+This excludes development configuration and fails startup if the test resource
+is missing, rather than falling back to PostgreSQL.
+Both servers pipe their output to Playwright so CI includes startup failures.
 Browser traces are retained in `frontend/test-results/` on failure.
 
 Catalogue and admin/inventory API controllers do not exist yet. HTTP tests

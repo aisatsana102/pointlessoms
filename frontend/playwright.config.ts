@@ -11,17 +11,21 @@ export default defineConfig({
   webServer: [
     {
       command:
-        "mvn spring-boot:run -Dspring-boot.run.useTestClasspath=true -Dspring-boot.run.profiles=test",
+        "mvn --batch-mode --no-transfer-progress spring-boot:run -Dspring-boot.run.testClasspath=all -Dspring-boot.run.profiles=test -Dspring-boot.run.arguments=--spring.config.location=classpath:/application-test.properties",
       cwd: "..",
       url: "http://localhost:8080/api/v1/auth/csrf",
       timeout: 120000,
       reuseExistingServer: false,
+      stdout: "pipe",
+      stderr: "pipe",
     },
     {
       command: "npm start -- --host 127.0.0.1 --port 4201",
       url: "http://127.0.0.1:4201",
       timeout: 120000,
       reuseExistingServer: false,
+      stdout: "pipe",
+      stderr: "pipe",
     },
   ],
 });
